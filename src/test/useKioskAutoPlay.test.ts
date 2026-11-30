@@ -4,14 +4,20 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useKioskAutoPlay } from "@/hooks/useKioskAutoPlay";
 
-function createWrapper(initialEntry: string) {
-	return function Wrapper({ children }: { children: ReactNode }) {
-		return createElement(
-			MemoryRouter,
-			{ initialEntries: [initialEntry] },
-			children,
-		);
-	};
+function DefaultRouterWrapper({ children }: { children: ReactNode }) {
+	return createElement(
+		MemoryRouter,
+		{ initialEntries: ["/?tab=general"] },
+		children,
+	);
+}
+
+function KioskRouterWrapper({ children }: { children: ReactNode }) {
+	return createElement(
+		MemoryRouter,
+		{ initialEntries: ["/?kiosk=true&tab=general"] },
+		children,
+	);
 }
 
 describe("useKioskAutoPlay Hook", () => {
@@ -25,7 +31,7 @@ describe("useKioskAutoPlay Hook", () => {
 
 	it("returns isKioskMode=false when kiosk query param is absent", () => {
 		const { result } = renderHook(() => useKioskAutoPlay(), {
-			wrapper: createWrapper("/?tab=general"),
+			wrapper: DefaultRouterWrapper,
 		});
 
 		expect(result.current.isKioskMode).toBe(false);
@@ -34,7 +40,7 @@ describe("useKioskAutoPlay Hook", () => {
 
 	it("detects kiosk mode and resets idle state on user interaction", () => {
 		const { result } = renderHook(() => useKioskAutoPlay(), {
-			wrapper: createWrapper("/?kiosk=true&tab=general"),
+			wrapper: KioskRouterWrapper,
 		});
 
 		expect(result.current.isKioskMode).toBe(true);
